@@ -2,7 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2C4A63">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>出納帳</title>
 <style>
   :root{
@@ -17,36 +20,44 @@
     --line:rgba(35,35,35,0.09);
     --line-strong:rgba(35,35,35,0.20);
     --shadow:0 1px 6px rgba(35,35,35,0.08);
-    --tabbar-h:112px;
+    --tabbar-h:56px;
+    --sky:#8FCBEE;
+    --green:#1E8A3C;
+    --red:#D92B2B;
   }
   *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
+  html,body{margin:0;padding:0;height:100%;}
   body{
     background:var(--bg);
     color:var(--ink);
     font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic","Meiryo",sans-serif;
     font-size:16px;
     -webkit-tap-highlight-color:transparent;
-    min-height:100vh;
-    padding-bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+    height:100dvh;
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+    overscroll-behavior:none;
   }
+  button{font-family:inherit;}
   .mincho{font-family:"Hiragino Mincho ProN","Yu Mincho",serif;}
   .tnum{font-variant-numeric:tabular-nums;}
   ::selection{background:var(--indigo); color:#fff;}
 
-  .wrap{max-width:480px;margin:0 auto;padding:0 16px;}
+  .wrap{max-width:480px;width:100%;margin:0 auto;padding:0 8px;flex:1;min-height:0;display:flex;}
 
   header.app-header{
     background:var(--indigo);
     color:#F3EFE0;
-    padding:18px 16px;
+    padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;
+    flex:0 0 auto;
     display:flex;
     align-items:center;
     gap:10px;
   }
   header.app-header h1{
     margin:0;
-    font-size:22px;
+    font-size:20px;
     font-weight:700;
     letter-spacing:.04em;
   }
@@ -55,25 +66,28 @@
     flex:0 0 auto;
   }
 
-  main{padding-top:18px;}
+  main{flex:1;min-height:0;width:100%;padding:8px 0;}
 
-  .tab-panel{display:none;}
+  .tab-panel{display:none;height:100%;min-height:0;}
   .tab-panel.active{display:block;}
+  #panel-settings{overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  #panel-ledger .card{height:100%;display:flex;flex-direction:column;margin-bottom:0;}
+  .table-wrap{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  .table-wrap thead th{position:sticky;top:0;background:var(--paper);}
 
   .card{
     background:var(--paper);
     border:1px solid var(--line);
-    border-radius:10px;
-    box-shadow:var(--shadow);
-    padding:18px 16px 20px;
-    margin-bottom:18px;
+    border-radius:8px;
+    padding:14px 14px 16px;
+    margin-bottom:10px;
   }
   .card-title{
     display:flex;
     align-items:center;
     gap:9px;
-    margin:0 0 16px;
-    font-size:18px;
+    margin:0 0 12px;
+    font-size:17px;
     font-weight:700;
     letter-spacing:.02em;
   }
@@ -81,118 +95,164 @@
     width:4px;height:18px;background:var(--indigo);border-radius:2px;
   }
 
-  /* ---- Dial picker ---- */
-  .dial-labels{display:flex;text-align:center;margin-bottom:6px;}
-  .dial-labels span{flex:1;font-size:13px;color:var(--ink-faint);letter-spacing:.1em;font-weight:600;}
+  /* ---- 記帳: one-screen grid ---- */
+  .entry-grid{
+    height:100%;min-height:0;
+    display:grid;
+    grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    gap:8px;
+  }
+  .entry-col{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;}
+
+  /* date dial */
+  .date-box{flex:0 0 auto;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--paper);}
+  .dial-labels{display:flex;text-align:center;background:var(--sky);}
+  .dial-labels span{flex:1;font-size:13px;font-weight:700;padding:3px 0;color:var(--ink);}
+  .dial-labels span:nth-child(1){flex:1.35;}
+  .dial-labels span:nth-child(2){flex:.85;}
+  .dial-labels span:nth-child(3){flex:.9;}
   .dial-wrap{
-    position:relative;
-    display:flex;
-    background:var(--bg);
-    border:1px solid var(--line-strong);
-    border-radius:8px;
-    overflow:hidden;
+    --dial-h:clamp(118px,22dvh,164px);
+    position:relative;display:flex;background:var(--paper);overflow:hidden;
   }
   .dial-col{
-    flex:1;
-    height:230px;
-    overflow-y:auto;
-    scroll-snap-type:y mandatory;
-    -webkit-overflow-scrolling:touch;
-    padding:92px 0;
-    scrollbar-width:none;
-    position:relative;
-    z-index:2;
+    flex:1;height:var(--dial-h);
+    overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch;
+    padding:calc((var(--dial-h) - 30px)/2) 0;
+    scrollbar-width:none;position:relative;z-index:2;
   }
   .dial-col::-webkit-scrollbar{display:none;}
   .dial-col + .dial-col{border-left:1px solid var(--line);}
+  #colYear{flex:1.35;} #colMonth{flex:.85;} #colDay{flex:.9;}
   .dial-item{
-    height:46px;line-height:46px;text-align:center;
-    scroll-snap-align:center;
-    color:var(--ink-faint);
-    font-size:17px;
-    user-select:none;
-    transition:color .15s, font-size .15s;
+    height:30px;line-height:30px;text-align:center;scroll-snap-align:center;
+    color:var(--ink-faint);font-size:15px;user-select:none;
+    font-variant-numeric:tabular-nums;
   }
-  .dial-item.active{
-    color:var(--ink);
-    font-size:24px;
-    font-weight:700;
-  }
+  .dial-item.active{color:var(--ink);font-size:21px;font-weight:800;}
   .dial-highlight{
-    position:absolute;left:0;right:0;top:92px;height:46px;
-    border-top:2px solid var(--indigo);
-    border-bottom:2px solid var(--indigo);
-    background:rgba(44,74,99,0.06);
-    pointer-events:none;
-    z-index:1;
+    position:absolute;left:0;right:0;top:calc((var(--dial-h) - 30px)/2);height:30px;
+    border-top:2px solid var(--indigo);border-bottom:2px solid var(--indigo);
+    background:rgba(44,74,99,0.07);pointer-events:none;z-index:1;
   }
-  .dial-fade{position:absolute;left:0;right:0;height:56px;pointer-events:none;z-index:3;}
-  .dial-fade.top{top:0;background:linear-gradient(var(--bg),rgba(244,241,232,0));}
-  .dial-fade.bottom{bottom:0;background:linear-gradient(rgba(244,241,232,0),var(--bg));}
+  .dial-fade{position:absolute;left:0;right:0;height:34px;pointer-events:none;z-index:3;}
+  .dial-fade.top{top:0;background:linear-gradient(var(--paper),rgba(255,255,255,0));}
+  .dial-fade.bottom{bottom:0;background:linear-gradient(rgba(255,255,255,0),var(--paper));}
   .dial-today{
-    display:block;margin:10px auto 0;background:none;border:none;
-    color:var(--indigo);font-size:14px;font-weight:600;
-    text-decoration:underline;padding:6px;cursor:pointer;
+    display:block;width:100%;background:var(--sky);border:none;border-top:1px solid var(--line-strong);
+    color:var(--ink);font-size:15px;font-weight:700;padding:8px;cursor:pointer;
   }
+  .dial-today:active{filter:brightness(.94);}
 
-  /* ---- Category buttons ---- */
-  .cat-grid{display:flex;flex-wrap:wrap;gap:8px;}
+  /* keypad */
+  .keypad-box{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;}
+  .amt-display{
+    flex:0 0 auto;background:var(--paper);border:1.5px solid var(--line-strong);border-radius:6px;
+    padding:6px 10px;text-align:right;font-size:26px;font-weight:800;line-height:1.15;
+    font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
+  }
+  .amt-display .yen{font-size:15px;font-weight:700;color:var(--ink-soft);margin-left:4px;}
+  .amt-display.zero{color:var(--ink-faint);}
+  .keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:5px;}
+  .key{
+    background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;
+    font-size:21px;font-weight:700;color:var(--ink);cursor:pointer;padding:0;
+    font-variant-numeric:tabular-nums;touch-action:manipulation;
+  }
+  .key:active{background:var(--bg);}
+  .key.fn{font-size:15px;color:var(--ink-soft);}
+  .commit-row{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .commit-btn{
+    border:none;border-radius:6px;color:#fff;font-size:18px;font-weight:800;
+    padding:13px 0;cursor:pointer;touch-action:manipulation;letter-spacing:.05em;
+  }
+  .commit-btn.neg{background:var(--red);}
+  .commit-btn.pos{background:var(--green);}
+  .commit-btn:active{filter:brightness(.88);}
+
+  /* categories */
+  .cat-box{flex:1.15;min-height:0;display:flex;flex-direction:column;gap:6px;}
+  .cat-head{flex:0 0 auto;}
+  .cat-head .chip{
+    display:inline-block;background:var(--indigo);color:#F3EFE0;
+    font-size:14px;font-weight:700;padding:3px 12px;border-radius:4px;letter-spacing:.08em;
+  }
+  .cat-grid{
+    flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;
+    scrollbar-width:none;
+  }
+  .cat-grid::-webkit-scrollbar{display:none;}
   .cat-btn{
-    background:var(--bg);border:1px solid var(--line-strong);
-    border-radius:20px;padding:9px 16px;
-    font-size:15px;font-weight:600;color:var(--ink-soft);
-    cursor:pointer;
+    background:var(--paper);border:1.5px solid var(--line-strong);border-radius:16px;
+    padding:8px 4px;font-size:14.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;
   }
   .cat-btn.active{background:var(--indigo);color:#F3EFE0;border-color:var(--indigo);}
-  ul.fixed-list li .f-tag{
-    font-size:12.5px;color:var(--ink-faint);font-weight:600;
+  .cat-empty{grid-column:1/-1;color:var(--ink-faint);font-size:12.5px;text-align:center;padding:8px 0;}
+  .other-btn{flex:0 0 auto;width:100%;border-radius:6px;}
+  .other-input{
+    flex:0 0 auto;width:100%;border:1.5px solid var(--line-strong);border-radius:6px;
+    background:var(--paper);padding:8px 10px;font-size:16px;color:var(--ink);
   }
+  .other-input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;}
 
-  /* ---- Sign toggle (支出/収入) ---- */
-  .sign-toggle{display:flex;gap:8px;}
-  .sign-btn{
-    flex:1;padding:13px;border-radius:8px;
-    border:1px solid var(--line-strong);background:var(--bg);
-    color:var(--ink-soft);font-weight:700;font-size:16px;cursor:pointer;
+  /* period summary + TOP */
+  .summary-box{
+    flex:0 0 auto;width:100%;padding:0;overflow:hidden;cursor:pointer;text-align:center;
+    background:var(--paper);border:1.5px solid var(--line-strong);border-radius:6px;
+    touch-action:manipulation;
   }
-  .sign-btn.neg.active{background:var(--hanko);color:#fff;border-color:var(--hanko);}
-  .sign-btn.pos.active{background:var(--indigo);color:#F3EFE0;border-color:var(--indigo);}
+  .summary-box .s-head{
+    background:#5A5A5A;color:#fff;font-size:15px;font-weight:800;letter-spacing:.06em;padding:5px 0;
+  }
+  .summary-box .s-head .s-hint{font-size:10.5px;font-weight:600;opacity:.75;margin-left:6px;letter-spacing:0;}
+  .summary-box .s-amt{
+    font-size:25px;font-weight:800;padding:4px 0 6px;line-height:1.15;
+    font-variant-numeric:tabular-nums;color:var(--green);white-space:nowrap;
+  }
+  .summary-box .s-amt.neg{color:var(--red);}
+  .summary-box .s-amt.zero{color:var(--ink-faint);}
+  .summary-box .s-amt .yen{font-size:15px;margin-left:3px;}
+  .top-box{
+    flex:1;min-height:0;overflow:hidden;background:var(--paper);
+    border:1.5px solid var(--line-strong);border-radius:6px;padding:7px 10px;
+  }
+  .top-box h3{margin:2px 0 3px;font-size:13.5px;font-weight:800;letter-spacing:.04em;}
+  .top-box h3:not(:first-child){border-top:1px solid var(--line-strong);margin-top:6px;padding-top:6px;}
+  .top-row{
+    display:flex;justify-content:space-between;gap:8px;font-size:13px;
+    padding:2.5px 0;border-bottom:1px dotted var(--line);
+  }
+  .top-row .t-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink-soft);font-weight:600;}
+  .top-row .t-amt{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums;}
+  .top-row .t-amt.neg{color:var(--hanko);}
+  .top-row .t-amt.pos{color:var(--green);}
+  .top-row.empty{color:var(--ink-faint);justify-content:center;border-bottom:none;}
 
-  /* ---- Form fields ---- */
-  .field{margin-top:16px;}
-  .field label{display:block;font-size:14px;color:var(--ink-soft);margin-bottom:6px;font-weight:600;}
-  .field input[type=text]{
-    width:100%;
-    border:1px solid var(--line-strong);
-    background:var(--paper);
-    border-radius:6px;
-    padding:13px 14px;
-    font-size:17px;
-    color:var(--ink);
+  @media (max-height:700px){
+    .dial-wrap{--dial-h:118px;}
+    .amt-display{font-size:22px;padding:4px 10px;}
+    .key{font-size:19px;}
+    .commit-btn{padding:10px 0;font-size:17px;}
+    .cat-btn{padding:6px 4px;font-size:14px;}
+    .other-input{padding:6px 10px;}
+    .summary-box .s-amt{font-size:21px;}
+    .top-row{font-size:12.5px;padding:1.5px 0;}
   }
-  .field input[type=text]:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;}
-  .amt-row{display:flex;align-items:center;gap:8px;}
-  .amt-row input{text-align:right;}
-  .amt-row .yen{color:var(--ink-soft);font-size:15px;}
-  .hint{font-size:13px;color:var(--ink-faint);margin-top:6px;}
-  .form-error{font-size:14px;color:var(--hanko);margin-top:10px;min-height:1.2em;font-weight:600;}
 
   .btn{
     display:block;width:100%;
     background:var(--indigo);color:#F3EFE0;
     border:none;border-radius:6px;
-    padding:15px;font-size:17px;font-weight:700;
-    letter-spacing:.03em;
-    margin-top:18px;
-    cursor:pointer;
+    padding:13px;font-size:16px;font-weight:700;
+    letter-spacing:.03em;margin-top:14px;cursor:pointer;
   }
   .btn:active{background:var(--indigo-dark);}
-  .btn.ghost{
-    background:transparent;color:var(--indigo);
-    border:2px solid var(--indigo);
-  }
+  .btn.ghost{background:transparent;color:var(--indigo);border:2px solid var(--indigo);}
   .btn.ghost:active{background:rgba(44,74,99,0.08);}
-  .btn.small{padding:12px;font-size:15px;margin-top:12px;}
+  .btn.small{padding:11px;font-size:15px;margin-top:12px;}
+  .hint{font-size:13px;color:var(--ink-faint);margin-top:6px;}
 
   /* ---- Month nav / table ---- */
   .month-nav{
@@ -282,7 +342,7 @@
   }
 
   .toast{
-    position:fixed;left:50%;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
+    position:fixed;left:50%;bottom:calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
     transform:translateX(-50%) translateY(10px);
     background:var(--ink);color:#F3EFE0;
     padding:12px 20px;border-radius:8px;font-size:15px;font-weight:600;
@@ -292,32 +352,26 @@
   }
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-  /* ---- Fixed bottom tab bar ---- */
+  /* ---- Bottom tab bar (in flow, part of the one screen) ---- */
   .tabbar{
-    position:fixed;left:0;right:0;bottom:0;
+    flex:0 0 auto;
     display:flex;
     background:#fff;
-    border-top:1px solid var(--line-strong);
-    padding-bottom:calc(env(safe-area-inset-bottom) + 20px);
+    border-top:1.5px solid var(--line-strong);
+    padding-bottom:env(safe-area-inset-bottom);
     z-index:40;
-    box-shadow:0 -2px 10px rgba(35,35,35,0.06);
   }
   .tabbar button{
     flex:1;background:none;border:none;
-    padding:20px 4px 16px;
-    font-size:14.5px;font-weight:600;
-    color:var(--ink-faint);
-    display:flex;flex-direction:column;align-items:center;gap:8px;
-    cursor:pointer;
+    height:var(--tabbar-h);
+    font-size:16px;font-weight:700;letter-spacing:.1em;
+    color:var(--ink-faint);cursor:pointer;
   }
-  .tabbar button .ind{
-    width:22px;height:3px;border-radius:2px;background:transparent;
-  }
-  .tabbar button.active{color:var(--indigo);}
-  .tabbar button.active .ind{background:var(--indigo);}
+  .tabbar button + button{border-left:1px solid var(--line);}
+  .tabbar button.active{color:var(--indigo);background:rgba(44,74,99,0.07);}
 
   @media (prefers-reduced-motion:reduce){
-    .dial-item, .toast{transition:none;}
+    .toast{transition:none;}
   }
 </style>
 </head>
@@ -333,43 +387,65 @@
 
   <!-- ① 記帳 -->
   <div class="tab-panel active" id="panel-entry">
-    <section class="card">
-      <h2 class="card-title"><span class="bar"></span>記帳する</h2>
+    <div class="entry-grid">
+      <div class="entry-col">
+        <section class="date-box">
+          <div class="dial-labels"><span>年</span><span>月</span><span>日</span></div>
+          <div class="dial-wrap">
+            <div class="dial-highlight"></div>
+            <div class="dial-fade top"></div>
+            <div class="dial-fade bottom"></div>
+            <div class="dial-col" id="colYear"></div>
+            <div class="dial-col" id="colMonth"></div>
+            <div class="dial-col" id="colDay"></div>
+          </div>
+          <button type="button" class="dial-today" id="btnToday">今日に戻す</button>
+        </section>
 
-      <div class="dial-labels"><span>年</span><span>月</span><span>日</span></div>
-      <div class="dial-wrap">
-        <div class="dial-highlight"></div>
-        <div class="dial-fade top"></div>
-        <div class="dial-fade bottom"></div>
-        <div class="dial-col" id="colYear"></div>
-        <div class="dial-col" id="colMonth"></div>
-        <div class="dial-col" id="colDay"></div>
+        <section class="keypad-box">
+          <div class="amt-display zero tnum" id="amtDisplay">0<span class="yen">円</span></div>
+          <div class="keys" id="keys">
+            <button type="button" class="key" data-key="1">1</button>
+            <button type="button" class="key" data-key="2">2</button>
+            <button type="button" class="key" data-key="3">3</button>
+            <button type="button" class="key" data-key="4">4</button>
+            <button type="button" class="key" data-key="5">5</button>
+            <button type="button" class="key" data-key="6">6</button>
+            <button type="button" class="key" data-key="7">7</button>
+            <button type="button" class="key" data-key="8">8</button>
+            <button type="button" class="key" data-key="9">9</button>
+            <button type="button" class="key" data-key="0">0</button>
+            <button type="button" class="key fn" data-key="back" aria-label="1つ戻す">←</button>
+            <button type="button" class="key fn" data-key="clear">消去</button>
+          </div>
+          <div class="commit-row">
+            <button type="button" class="commit-btn neg" id="btnExpense">支出 −</button>
+            <button type="button" class="commit-btn pos" id="btnIncome">収入 ＋</button>
+          </div>
+        </section>
       </div>
-      <button type="button" class="dial-today" id="btnToday">きょうに戻す</button>
 
-      <div class="field">
-        <label>項目</label>
-        <div class="cat-grid" id="catGrid"></div>
+      <div class="entry-col">
+        <section class="cat-box">
+          <div class="cat-head"><span class="chip">項目</span></div>
+          <div class="cat-grid" id="catGrid"></div>
+          <button type="button" class="cat-btn other-btn" id="btnOtherCat">その他</button>
+          <input type="text" class="other-input" id="inItemOther" placeholder="その他の項目名（自由入力）" maxlength="60">
+        </section>
+
+        <button type="button" class="summary-box" id="summaryBox" aria-label="今週と今月の収支を切り替える">
+          <div class="s-head"><span id="summaryLabel">今週の収支</span><span class="s-hint">タップで切替</span></div>
+          <div class="s-amt zero tnum" id="summaryAmt">0<span class="yen">円</span></div>
+        </button>
+
+        <section class="top-box">
+          <h3>TOP 支出</h3>
+          <div id="topExpense"></div>
+          <h3>TOP 収入</h3>
+          <div id="topIncome"></div>
+        </section>
       </div>
-      <div class="field" id="otherItemField" style="display:none;">
-        <label for="inItemOther">項目名を入力</label>
-        <input type="text" id="inItemOther" placeholder="例）お小遣い" maxlength="60">
-      </div>
-      <div class="field">
-        <label for="inAmt">金額</label>
-        <div class="sign-toggle" id="signToggle">
-          <button type="button" class="sign-btn neg active" data-sign="-1">支出</button>
-          <button type="button" class="sign-btn pos" data-sign="1">収入</button>
-        </div>
-        <div class="amt-row" style="margin-top:10px;">
-          <input type="text" id="inAmt" inputmode="decimal" placeholder="例）1000">
-          <span class="yen">円</span>
-        </div>
-        <p class="hint">上のボタンで支出／収入を選び、金額は正の数で入力してください。</p>
-      </div>
-      <p class="form-error" id="formError"></p>
-      <button class="btn" id="btnAdd">記帳する</button>
-    </section>
+    </div>
   </div>
 
   <!-- ② 台帳 -->
@@ -381,12 +457,14 @@
         <span class="month-label mincho" id="monthLabel">-</span>
         <button type="button" id="btnNextMonth" aria-label="次の月">›</button>
       </div>
+      <div class="table-wrap">
       <table class="ledger">
         <thead>
           <tr><th style="width:46px;">日</th><th>項目</th><th class="num">金額</th><th style="width:34px;"></th></tr>
         </thead>
         <tbody id="txnBody"></tbody>
       </table>
+      </div>
       <div class="summary">
         <div class="summary-row"><span>収入合計</span><span class="num tnum" id="sumIncome">0</span></div>
         <div class="summary-row"><span>支出合計</span><span class="num tnum" id="sumExpense">0</span></div>
@@ -435,9 +513,9 @@
 </div>
 
 <nav class="tabbar">
-  <button type="button" class="tab-btn active" data-tab="entry"><span class="ind"></span>①記帳</button>
-  <button type="button" class="tab-btn" data-tab="ledger"><span class="ind"></span>②台帳</button>
-  <button type="button" class="tab-btn" data-tab="settings"><span class="ind"></span>③固定費・入出力</button>
+  <button type="button" class="tab-btn active" data-tab="entry">記帳</button>
+  <button type="button" class="tab-btn" data-tab="ledger">台帳</button>
+  <button type="button" class="tab-btn" data-tab="settings">設定</button>
 </nav>
 
 <div class="toast" id="toast"></div>
@@ -446,7 +524,7 @@
 (function(){
   "use strict";
 
-  var ITEM_H = 46;
+  var ITEM_H = 30;
 
   /* ---------------- tabs ---------------- */
   function showTab(name){
@@ -456,7 +534,6 @@
     document.querySelectorAll('.tab-btn').forEach(function(b){
       b.classList.toggle('active', b.getAttribute('data-tab') === name);
     });
-    window.scrollTo(0,0);
   }
   document.querySelectorAll('.tab-btn').forEach(function(b){
     b.addEventListener('click', function(){ showTab(b.getAttribute('data-tab')); });
@@ -503,7 +580,8 @@
   var fixed = [];  // {id, item, amount}
   var categories = ['その他'];  // list of item names (plain text, no codes)
   var selectedCat = null;
-  var selectedSign = -1;  // -1 = 支出(default), 1 = 収入
+  var amountStr = '';     // keypad input (digits only)
+  var period = 'week';    // 'week' | 'month' for summary/TOP
 
   /* ---------------- helpers ---------------- */
   function pad(n){ return String(n).padStart(2,'0'); }
@@ -577,7 +655,7 @@
   var colMonth = document.getElementById('colMonth');
   var colDay = document.getElementById('colDay');
   var years = [];
-  for(var y = today.getFullYear()-10; y <= today.getFullYear()+5; y++) years.push(y);
+  for(var y = today.getFullYear()-15; y <= today.getFullYear()+15; y++) years.push(y); // 前後15年（31年分）
   var months = [1,2,3,4,5,6,7,8,9,10,11,12];
 
   function buildCol(el, values){
@@ -593,7 +671,9 @@
   }
   function attachDial(el, values, onSettle){
     var timer;
-    el.addEventListener('scroll', function(){
+    if(el._dialScroll) el.removeEventListener('scroll', el._dialScroll);
+    if(el._dialClick) el.removeEventListener('click', el._dialClick);
+    el._dialScroll = function(){
       clearTimeout(timer);
       timer = setTimeout(function(){
         var idx = Math.round(el.scrollTop/ITEM_H);
@@ -601,14 +681,16 @@
         setIndex(el, idx, true);
         onSettle(values[idx]);
       }, 130);
-    }, {passive:true});
-    el.addEventListener('click', function(e){
+    };
+    el.addEventListener('scroll', el._dialScroll, {passive:true});
+    el._dialClick = function(e){
       var item = e.target.closest('.dial-item');
       if(!item) return;
       var idx = Array.prototype.indexOf.call(el.children, item);
       setIndex(el, idx, true);
       onSettle(values[idx]);
-    });
+    };
+    el.addEventListener('click', el._dialClick);
   }
 
   function rebuildDayColumn(animate){
@@ -655,7 +737,7 @@
                     });
 
     if(rows.length===0){
-      txnBody.innerHTML = '<tr class="empty-row"><td colspan="4">この月の記録はまだありません。「①記帳」から記帳してください。</td></tr>';
+      txnBody.innerHTML = '<tr class="empty-row"><td colspan="4">この月の記録はまだありません。「記帳」から記帳してください。</td></tr>';
     } else {
       txnBody.innerHTML = rows.map(function(t){
         var d = t.date.split('-');
@@ -677,6 +759,7 @@
     var netEl = document.getElementById('sumNet');
     netEl.textContent = yen(net);
     netEl.className = 'num tnum ' + (net<0?'neg':'');
+    renderEntryStats();
   }
 
   txnBody.addEventListener('click', function(e){
@@ -702,71 +785,126 @@
 
   /* ---------------- category buttons (entry) ---------------- */
   var catGrid = document.getElementById('catGrid');
-  var otherItemField = document.getElementById('otherItemField');
+  var btnOtherCat = document.getElementById('btnOtherCat');
   var inItemOther = document.getElementById('inItemOther');
 
   function renderCatGrid(){
-    catGrid.innerHTML = orderedCategories().map(function(c){
-      return '<button type="button" class="cat-btn'+(c===selectedCat?' active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
-    }).join('');
+    var cats = orderedCategories().filter(function(c){ return c!=='その他'; });
+    catGrid.innerHTML = cats.length
+      ? cats.map(function(c){
+          return '<button type="button" class="cat-btn'+(c===selectedCat?' active':'')+'" data-cat="'+esc(c)+'">'+esc(c)+'</button>';
+        }).join('')
+      : '<div class="cat-empty">項目は「設定」で追加できます</div>';
+    btnOtherCat.classList.toggle('active', selectedCat==='その他');
   }
   catGrid.addEventListener('click', function(e){
     var btn = e.target.closest('.cat-btn');
     if(!btn) return;
     selectedCat = btn.getAttribute('data-cat');
     renderCatGrid();
-    otherItemField.style.display = (selectedCat==='その他') ? 'block' : 'none';
+  });
+  btnOtherCat.addEventListener('click', function(){
+    selectedCat = 'その他';
+    renderCatGrid();
+    inItemOther.focus();
   });
 
-  /* ---------------- sign toggle (支出/収入) ---------------- */
-  var signToggle = document.getElementById('signToggle');
-  function renderSignToggle(){
-    Array.prototype.forEach.call(signToggle.children, function(btn){
-      var s = parseInt(btn.getAttribute('data-sign'), 10);
-      btn.classList.toggle('active', s===selectedSign);
-    });
+
+  /* ---------------- keypad + commit (支出− / 収入＋) ---------------- */
+  var amtDisplay = document.getElementById('amtDisplay');
+  function renderAmount(){
+    var v = amountStr === '' ? 0 : parseInt(amountStr, 10);
+    amtDisplay.innerHTML = v.toLocaleString('ja-JP') + '<span class="yen">円</span>';
+    amtDisplay.classList.toggle('zero', v===0);
+    amtDisplay.style.fontSize = amountStr.length>7 ? '19px' : '';
   }
-  signToggle.addEventListener('click', function(e){
-    var btn = e.target.closest('.sign-btn');
+  document.getElementById('keys').addEventListener('click', function(e){
+    var btn = e.target.closest('[data-key]');
     if(!btn) return;
-    selectedSign = parseInt(btn.getAttribute('data-sign'), 10);
-    renderSignToggle();
+    var k = btn.getAttribute('data-key');
+    if(k==='back'){ amountStr = amountStr.slice(0,-1); }
+    else if(k==='clear'){ amountStr = ''; }
+    else if(amountStr.length < 9){ amountStr = (amountStr==='0' ? k : amountStr + k); }
+    renderAmount();
   });
 
-  /* ---------------- add transaction ---------------- */
-  var formError = document.getElementById('formError');
-  document.getElementById('btnAdd').addEventListener('click', function(){
-    formError.textContent = '';
+  function commit(sign){
     var item;
-    if(!selectedCat){ formError.textContent = '項目を選択してください。'; return; }
-    if(selectedCat==='その他'){
-      item = inItemOther.value.trim();
-      if(!item){ formError.textContent = '項目名を入力してください。'; return; }
-    } else {
+    var other = inItemOther.value.trim();
+    if(selectedCat==='その他' || (!selectedCat && other)){
+      item = other;
+      if(!item){ showToast('項目名を入力してください'); inItemOther.focus(); return; }
+    } else if(selectedCat){
       item = selectedCat; // plain text, not a code, so future category deletion won't affect this record
+    } else {
+      showToast('項目を選択してください'); return;
     }
-    var rawAmt = parseAmount(document.getElementById('inAmt').value);
-    if(isNaN(rawAmt) || rawAmt===0){ formError.textContent = '金額を数字で入力してください（例：1000）。'; return; }
-    var amt = Math.abs(rawAmt) * selectedSign;
+    var amt = amountStr === '' ? 0 : parseInt(amountStr, 10);
+    if(!amt){ showToast('金額を入力してください'); return; }
+    amt = amt * sign;
 
     var date = selY+'-'+pad(selM)+'-'+pad(selD);
     txns.push({ id: genId(), date: date, item: item, amount: amt });
     saveTxns();
 
     displayY = selY; displayM = selM;
-    renderTable();
+    renderTable(); // also refreshes summary/TOP
 
-    inItemOther.value = '';
-    document.getElementById('inAmt').value = '';
-    selectedCat = null;
-    renderCatGrid();
-    otherItemField.style.display = 'none';
-    selectedSign = -1;
-    renderSignToggle();
-    showToast('記帳しました');
+    amountStr = '';
+    renderAmount();
+    if(selectedCat==='その他' || !selectedCat){ inItemOther.value = ''; }
+    showToast(item+' '+(amt<0?'−':'+')+yen(Math.abs(amt))+'円を記帳しました');
+  }
+  document.getElementById('btnExpense').addEventListener('click', function(){ commit(-1); });
+  document.getElementById('btnIncome').addEventListener('click', function(){ commit(1); });
+
+  /* ---------------- summary (今週/今月) + TOP ---------------- */
+  function periodRange(){
+    var t = new Date(); t.setHours(0,0,0,0);
+    var start, end;
+    if(period==='month'){
+      start = new Date(t.getFullYear(), t.getMonth(), 1);
+      end = new Date(t.getFullYear(), t.getMonth()+1, 1);
+    } else {
+      var dow = (t.getDay()+6)%7; // Monday = 0
+      start = new Date(t); start.setDate(t.getDate()-dow);
+      end = new Date(start); end.setDate(start.getDate()+7);
+    }
+    function fmt(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+    return { start: fmt(start), end: fmt(end) };
+  }
+  function topRows(rows, sign, limit){
+    var byItem = {};
+    rows.forEach(function(t){
+      if(sign<0 ? t.amount>=0 : t.amount<=0) return;
+      byItem[t.item] = (byItem[t.item]||0) + Math.abs(t.amount);
+    });
+    var list = Object.keys(byItem).map(function(k){ return {item:k, total:byItem[k]}; })
+      .sort(function(a,b){ return b.total-a.total; }).slice(0, limit);
+    if(!list.length) return '<div class="top-row empty">—</div>';
+    return list.map(function(r){
+      return '<div class="top-row"><span class="t-item">'+esc(r.item)+'</span>'+
+        '<span class="t-amt '+(sign<0?'neg':'pos')+'">計 '+yen(r.total)+'円</span></div>';
+    }).join('');
+  }
+  function renderEntryStats(){
+    var r = periodRange();
+    var rows = txns.filter(function(t){ return t.date>=r.start && t.date<r.end; });
+    var net = rows.reduce(function(s,t){ return s+t.amount; }, 0);
+    document.getElementById('summaryLabel').textContent = period==='month' ? '今月の収支' : '今週の収支';
+    var amtEl = document.getElementById('summaryAmt');
+    amtEl.innerHTML = yen(net) + '<span class="yen">円</span>';
+    amtEl.className = 's-amt tnum' + (net<0 ? ' neg' : (net===0 ? ' zero' : ''));
+    amtEl.style.fontSize = yen(net).length>9 ? '18px' : (yen(net).length>7 ? '21px' : '');
+    document.getElementById('topExpense').innerHTML = topRows(rows, -1, 3);
+    document.getElementById('topIncome').innerHTML = topRows(rows, 1, 2);
+  }
+  document.getElementById('summaryBox').addEventListener('click', function(){
+    period = period==='week' ? 'month' : 'week';
+    renderEntryStats();
   });
 
-  /* ---------------- category management (settings) ---------------- */
+
   var catList = document.getElementById('catList');
   function renderCatList(){
     catList.innerHTML = orderedCategories().map(function(c){
@@ -787,7 +925,7 @@
     saveCategories();
     renderCatList();
     renderCatGrid();
-    if(selectedCat===name){ selectedCat=null; otherItemField.style.display='none'; }
+    if(selectedCat===name){ selectedCat=null; renderCatGrid(); }
     showToast('削除しました');
   });
   document.getElementById('btnCatAdd').addEventListener('click', function(){
@@ -857,14 +995,14 @@
     // 登録した固定費を、今月分としてすぐ自動計上する
     var t = new Date();
     var added = applyFixedForMonth(t.getFullYear(), t.getMonth()+1);
-    if(added>0 && displayY===t.getFullYear() && displayM===(t.getMonth()+1)){ renderTable(); }
+    renderTable();
     showToast(added>0 ? '固定費を追加し、今月分を自動計上しました' : '固定費を追加しました');
   });
 
   document.getElementById('btnApplyFixed').addEventListener('click', function(){
     if(fixed.length===0){ showToast('固定費が登録されていません'); return; }
     var added = applyFixedForMonth(displayY, displayM);
-    if(added>0) renderTable();
+    renderTable();
     showToast(added>0 ? added+'件を'+displayY+'年'+displayM+'月に計上しました' : 'この月にはすでに計上済みです');
   });
 
@@ -953,7 +1091,7 @@
     renderFixed();
     renderCatGrid();
     renderCatList();
-    renderSignToggle();
+    renderAmount();
   });
 
 })();
