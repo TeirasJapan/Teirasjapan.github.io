@@ -111,9 +111,10 @@
   .entry-col{display:flex;flex-direction:column;gap:8px;min-height:0;min-width:0;}
 
   /* date dial */
-  .date-box{flex:0 0 auto;border:1px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--paper);}
+  .date-box{flex:0 0 auto;border:2.5px solid rgba(35,35,35,0.45);border-radius:8px;overflow:hidden;background:var(--paper);}
   .dial-labels{display:flex;text-align:center;background:var(--sky);}
   .dial-labels span{flex:1;font-size:13px;font-weight:700;padding:3px 0;color:var(--ink);}
+  .dial-labels span + span{border-left:1.5px solid rgba(35,35,35,0.35);}
   .dial-labels span:nth-child(1){flex:1.35;}
   .dial-labels span:nth-child(2){flex:.85;}
   .dial-labels span:nth-child(3){flex:.9;}
@@ -128,7 +129,7 @@
     scrollbar-width:none;position:relative;z-index:2;
   }
   .dial-col::-webkit-scrollbar{display:none;}
-  .dial-col + .dial-col{border-left:1px solid var(--line);}
+  .dial-col + .dial-col{border-left:1.5px solid rgba(35,35,35,0.35);}
   #colYear{flex:1.35;} #colMonth{flex:.85;} #colDay{flex:.9;}
   .dial-item{
     height:30px;line-height:30px;text-align:center;scroll-snap-align:center;
@@ -342,7 +343,7 @@
     flex:1;min-height:0;display:flex;flex-direction:column;
     border:2.5px solid rgba(35,35,35,0.45);background:var(--paper);
   }
-  table.ledger{width:100%;border-collapse:collapse;font-size:16px;}
+  table.ledger{width:100%;border-collapse:collapse;font-size:16px;table-layout:fixed;}
   table.ledger thead th{
     background:#7A1F1F;color:#fff;text-align:left;font-size:14px;font-weight:800;
     padding:8px;letter-spacing:.15em;
@@ -359,7 +360,7 @@
   table.ledger tbody td.num{text-align:right;white-space:nowrap;font-weight:700;}
   table.ledger tbody td.num.pos{color:var(--ink);}
   table.ledger tbody td.num.neg{color:var(--hanko);}
-  table.ledger tbody td.del{width:32px;text-align:center;padding:10px 2px;}
+  table.ledger td.num .del-btn{margin-left:8px;vertical-align:baseline;}
   .del-btn{
     background:none;border:none;color:var(--ink-faint);
     font-size:17px;cursor:pointer;padding:2px 4px;
@@ -413,6 +414,8 @@
     padding:11px 10px;font-size:15.5px;background:var(--paper);
   }
   .fixed-add-row input + input{border-left:1px solid var(--line);}
+  ul.fixed-list + .fixed-add-row input,
+  ul.fixed-list + .fixed-add-row button{border-top:none;}
   .fixed-add-row input.f-item-in{flex:1.3;min-width:0;}
   .fixed-add-row input.f-amt-in{flex:1;min-width:0;text-align:right;}
   .fixed-add-row button{
@@ -555,7 +558,7 @@
         <div class="table-wrap">
           <table class="ledger">
             <thead>
-              <tr><th style="width:44px;">日</th><th>項目</th><th class="num">金額</th><th style="width:32px;"></th></tr>
+              <tr><th style="width:44px;">日</th><th>項目</th><th class="num">金額</th></tr>
             </thead>
             <tbody id="txnBody"></tbody>
           </table>
@@ -909,7 +912,7 @@
                     });
 
     if(rows.length===0){
-      txnBody.innerHTML = '<tr class="empty-row"><td colspan="4">この月の記録はまだありません。「記帳」から記帳してください。</td></tr>';
+      txnBody.innerHTML = '<tr class="empty-row"><td colspan="3">この月の記録はまだありません。「記帳」から記帳してください。</td></tr>';
     } else {
       txnBody.innerHTML = rows.map(function(t){
         var d = t.date.split('-');
@@ -917,8 +920,8 @@
         return '<tr data-edit="'+t.id+'">'+
           '<td class="date tnum">'+ (+d[2]) +'</td>'+
           '<td class="item">'+ esc(t.item) +'</td>'+
-          '<td class="num tnum '+cls+'">'+ yen(t.amount) +'</td>'+
-          '<td class="del"><button class="del-btn" data-del="'+t.id+'" aria-label="削除">✕</button></td>'+
+          '<td class="num tnum '+cls+'">'+ yen(t.amount) +
+            '<button class="del-btn" data-del="'+t.id+'" aria-label="削除">✕</button></td>'+
         '</tr>';
       }).join('');
     }
