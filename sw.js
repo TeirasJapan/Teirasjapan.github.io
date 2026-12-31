@@ -1,5 +1,5 @@
 /* 出納帳 service worker: offline shell, network-first for the page itself */
-var CACHE = 'suitohchoh-v2';
+var CACHE = 'suitohchoh-v3';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', function (e) {
