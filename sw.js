@@ -1,5 +1,5 @@
 /* 出納帳 service worker: offline shell, network-first for the page itself */
-var CACHE = 'suitohchoh-v4';
+var CACHE = 'suitohchoh-v5';
 var ASSETS = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg'];
 
 self.addEventListener('install', function (e) {
@@ -23,7 +23,7 @@ self.addEventListener('fetch', function (e) {
   if (e.request.mode === 'navigate') {
     // Always try the network first so updates show up; fall back to cache offline.
     e.respondWith(
-      fetch(e.request).then(function (res) {
+      fetch(e.request, {cache:'no-cache'}).then(function (res) {
         var copy = res.clone();
         caches.open(CACHE).then(function (c) { c.put('index.html', copy); });
         return res;
