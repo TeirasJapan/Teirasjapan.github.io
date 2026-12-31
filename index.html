@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#2C4A63">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="出納帳">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>出納帳</title>
 <style>
   :root{
@@ -145,62 +149,69 @@
   .dial-today:active{filter:brightness(.94);}
 
   /* keypad */
-  .keypad-box{flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;}
+  .keypad-box{flex:1;min-height:0;display:flex;flex-direction:column;gap:0;
+    border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--paper);}
   .amt-display{
-    flex:0 0 auto;background:var(--paper);border:1.5px solid var(--line-strong);border-radius:6px;
+    flex:0 0 auto;background:var(--paper);border:none;border-bottom:1.5px solid var(--line-strong);border-radius:0;
     padding:6px 10px;text-align:right;font-size:26px;font-weight:800;line-height:1.15;
     font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;
   }
   .amt-display .yen{font-size:15px;font-weight:700;color:var(--ink-soft);margin-left:4px;}
   .amt-display.zero{color:var(--ink-faint);}
-  .keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:5px;}
+  .keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);gap:0;}
   .key{
-    background:var(--paper);border:1px solid var(--line-strong);border-radius:6px;
+    background:var(--paper);border:none;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;
     font-size:21px;font-weight:700;color:var(--ink);cursor:pointer;padding:0;
     font-variant-numeric:tabular-nums;touch-action:manipulation;
   }
+  .key:nth-child(3n){border-right:none;}
+  .key:nth-child(n+10){border-bottom:none;}
   .key:active{background:var(--bg);}
   .key.fn{font-size:15px;color:var(--ink-soft);}
-  .commit-row{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+  .commit-row{flex:0 0 auto;display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1.5px solid var(--line-strong);}
   .commit-btn{
-    border:none;border-radius:6px;color:#fff;font-size:18px;font-weight:800;
+    border:none;border-radius:0;color:#fff;font-size:18px;font-weight:800;
     padding:13px 0;cursor:pointer;touch-action:manipulation;letter-spacing:.05em;
   }
-  .commit-btn.neg{background:var(--red);}
+  .commit-btn.neg{background:var(--red);border-right:1px solid rgba(255,255,255,.4);}
   .commit-btn.pos{background:var(--green);}
   .commit-btn:active{filter:brightness(.88);}
 
   /* categories */
-  .cat-box{flex:1.15;min-height:0;display:flex;flex-direction:column;gap:6px;}
-  .cat-head{flex:0 0 auto;}
+  .cat-box{flex:.9;min-height:0;display:flex;flex-direction:column;gap:0;
+    border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--paper);}
+  .cat-head{flex:0 0 auto;padding:6px 8px 5px;}
   .cat-head .chip{
     display:inline-block;background:var(--indigo);color:#F3EFE0;
     font-size:14px;font-weight:700;padding:3px 12px;border-radius:4px;letter-spacing:.08em;
   }
   .cat-grid{
     flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
-    display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;
+    display:grid;grid-template-columns:1fr 1fr;gap:0;align-content:start;
     scrollbar-width:none;
   }
   .cat-grid::-webkit-scrollbar{display:none;}
   .cat-btn{
-    background:var(--paper);border:1.5px solid var(--line-strong);border-radius:16px;
-    padding:8px 4px;font-size:14.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;
+    background:var(--paper);border:none;border-top:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;
+    padding:10px 4px;font-size:14.5px;font-weight:700;color:var(--ink-soft);cursor:pointer;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis;touch-action:manipulation;
   }
-  .cat-btn.active{background:var(--indigo);color:#F3EFE0;border-color:var(--indigo);}
+  .cat-btn:nth-child(2n){border-right:none;}
+  .cat-btn.active{background:var(--indigo);color:#F3EFE0;}
   .cat-empty{grid-column:1/-1;color:var(--ink-faint);font-size:12.5px;text-align:center;padding:8px 0;}
-  .other-btn{flex:0 0 auto;width:100%;border-radius:6px;}
+  .other-btn{flex:0 0 auto;width:100%;border-top:1.5px solid var(--line-strong);border-right:none;padding:10px 4px;}
   .other-input{
-    flex:0 0 auto;width:100%;border:1.5px solid var(--line-strong);border-radius:6px;
+    flex:0 0 auto;width:100%;border:none;border-top:1px solid var(--line);border-radius:0;
     background:var(--paper);padding:8px 10px;font-size:16px;color:var(--ink);
   }
   .other-input:focus-visible{outline:2px solid var(--indigo);outline-offset:1px;}
 
   /* period summary + TOP */
+  .stats-box{flex:1.1;min-height:0;display:flex;flex-direction:column;
+    border:1.5px solid var(--line-strong);border-radius:8px;overflow:hidden;background:var(--paper);}
   .summary-box{
     flex:0 0 auto;width:100%;padding:0;overflow:hidden;cursor:pointer;text-align:center;
-    background:var(--paper);border:1.5px solid var(--line-strong);border-radius:6px;
+    background:var(--paper);border:none;border-bottom:1px solid var(--line-strong);border-radius:0;
     touch-action:manipulation;
   }
   .summary-box .s-head{
@@ -216,8 +227,22 @@
   .summary-box .s-amt .yen{font-size:15px;margin-left:3px;}
   .top-box{
     flex:1;min-height:0;overflow:hidden;background:var(--paper);
-    border:1.5px solid var(--line-strong);border-radius:6px;padding:7px 10px;
+    border:none;border-radius:0;padding:7px 10px;
   }
+  .undo-bar{flex:0 0 auto;display:flex;border-top:1.5px solid var(--line-strong);background:var(--paper);}
+  .undo-bar button{
+    flex:0 0 78px;border:none;border-right:1px solid var(--line-strong);background:var(--bg);
+    font-size:14.5px;font-weight:800;color:var(--ink);padding:9px 0;cursor:pointer;touch-action:manipulation;
+  }
+  .undo-bar button:active{background:#E8E2D2;}
+  .undo-bar button:disabled{color:var(--ink-faint);}
+  .undo-bar .undo-info{
+    flex:1;min-width:0;text-align:right;padding:9px 10px;font-size:14px;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums;
+  }
+  .undo-bar .undo-info.neg{color:var(--hanko);}
+  .undo-bar .undo-info.pos{color:var(--green);}
+  .undo-bar .undo-info.none{color:var(--ink-faint);font-weight:600;}
   .top-box h3{margin:2px 0 3px;font-size:13.5px;font-weight:800;letter-spacing:.04em;}
   .top-box h3:not(:first-child){border-top:1px solid var(--line-strong);margin-top:6px;padding-top:6px;}
   .top-row{
@@ -235,7 +260,7 @@
     .amt-display{font-size:22px;padding:4px 10px;}
     .key{font-size:19px;}
     .commit-btn{padding:10px 0;font-size:17px;}
-    .cat-btn{padding:6px 4px;font-size:14px;}
+    .cat-btn{padding:8px 4px;font-size:14px;}
     .other-input{padding:6px 10px;}
     .summary-box .s-amt{font-size:21px;}
     .top-row{font-size:12.5px;padding:1.5px 0;}
@@ -253,6 +278,33 @@
   .btn.ghost:active{background:rgba(44,74,99,0.08);}
   .btn.small{padding:11px;font-size:15px;margin-top:12px;}
   .hint{font-size:13px;color:var(--ink-faint);margin-top:6px;}
+
+  /* ---- Ledger edit sheet ---- */
+  table.ledger tbody tr[data-edit]{cursor:pointer;}
+  .edit-overlay{
+    position:fixed;inset:0;background:rgba(20,25,30,.45);z-index:60;
+    display:none;align-items:flex-end;justify-content:center;
+  }
+  .edit-overlay.open{display:flex;}
+  .edit-sheet{
+    background:var(--paper);width:min(480px,100%);border-radius:14px 14px 0 0;
+    padding:16px 16px calc(env(safe-area-inset-bottom) + 16px);
+  }
+  .edit-sheet h3{margin:0 0 12px;font-size:17px;}
+  .edit-sheet label{display:block;font-size:13px;font-weight:700;color:var(--ink-soft);margin:10px 0 4px;}
+  .edit-sheet input{
+    width:100%;border:1.5px solid var(--line-strong);border-radius:6px;
+    padding:11px 12px;font-size:16px;color:var(--ink);background:var(--paper);
+  }
+  .edit-sign{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line-strong);border-radius:6px;overflow:hidden;}
+  .edit-sign button{border:none;background:var(--bg);padding:11px 0;font-size:16px;font-weight:800;color:var(--ink-soft);cursor:pointer;}
+  .edit-sign button.neg.active{background:var(--red);color:#fff;}
+  .edit-sign button.pos.active{background:var(--green);color:#fff;}
+  .edit-actions{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px;margin-top:16px;}
+  .edit-actions button{border-radius:6px;padding:13px 0;font-size:15.5px;font-weight:800;cursor:pointer;}
+  .edit-actions .del{background:none;border:1.5px solid var(--hanko);color:var(--hanko);}
+  .edit-actions .close{background:var(--bg);border:1.5px solid var(--line-strong);color:var(--ink-soft);}
+  .edit-actions .save{background:var(--indigo);border:none;color:#F3EFE0;}
 
   /* ---- Month nav / table ---- */
   .month-nav{
@@ -433,16 +485,21 @@
           <input type="text" class="other-input" id="inItemOther" placeholder="その他の項目名（自由入力）" maxlength="60">
         </section>
 
-        <button type="button" class="summary-box" id="summaryBox" aria-label="今週と今月の収支を切り替える">
-          <div class="s-head"><span id="summaryLabel">今週の収支</span><span class="s-hint">タップで切替</span></div>
-          <div class="s-amt zero tnum" id="summaryAmt">0<span class="yen">円</span></div>
-        </button>
-
-        <section class="top-box">
-          <h3>TOP 支出</h3>
-          <div id="topExpense"></div>
-          <h3>TOP 収入</h3>
-          <div id="topIncome"></div>
+        <section class="stats-box">
+          <button type="button" class="summary-box" id="summaryBox" aria-label="今週・今月・今月（貯蓄差引）の収支を切り替える">
+            <div class="s-head"><span id="summaryLabel">今週の収支</span><span class="s-hint">タップで切替</span></div>
+            <div class="s-amt zero tnum" id="summaryAmt">0<span class="yen">円</span></div>
+          </button>
+          <div class="top-box">
+            <h3>TOP 支出</h3>
+            <div id="topExpense"></div>
+            <h3>TOP 収入</h3>
+            <div id="topIncome"></div>
+          </div>
+          <div class="undo-bar">
+            <button type="button" id="btnUndoLast">前取消</button>
+            <span class="undo-info none" id="undoInfo">記録なし</span>
+          </div>
         </section>
       </div>
     </div>
@@ -476,6 +533,15 @@
   <!-- ③ 固定費・データ入出力 -->
   <div class="tab-panel" id="panel-settings">
     <section class="card">
+      <h2 class="card-title"><span class="bar"></span>月間貯金額</h2>
+      <div class="fixed-add-row" style="margin-top:0;">
+        <input type="text" class="f-amt-in" id="savingsIn" inputmode="numeric" placeholder="例）30000">
+        <button type="button" id="btnSavingsSave">保存</button>
+      </div>
+      <p class="hint">記帳画面の「今月（貯蓄差引）」で、今月の収支からこの額を引いて表示します。</p>
+    </section>
+
+    <section class="card">
       <h2 class="card-title"><span class="bar"></span>項目の管理</h2>
       <ul class="fixed-list" id="catList"></ul>
       <div class="fixed-add-row">
@@ -493,7 +559,8 @@
         <input type="text" class="f-amt-in" id="fAmtIn" inputmode="decimal" placeholder="-80000">
         <button type="button" id="btnFixedAdd">追加</button>
       </div>
-      <button class="btn ghost small" id="btnApplyFixed">表示中の月に計上する</button>
+      <button class="btn ghost small" id="btnApplyFixed">表示中の月の固定費を変更する</button>
+      <p class="hint">台帳で表示中の月について、固定費の記録を今の設定に合わせて書き換えます（重複は作りません）。</p>
     </section>
 
     <section class="card">
@@ -517,6 +584,28 @@
   <button type="button" class="tab-btn" data-tab="ledger">台帳</button>
   <button type="button" class="tab-btn" data-tab="settings">設定</button>
 </nav>
+
+<div class="edit-overlay" id="editOverlay">
+  <div class="edit-sheet">
+    <h3>記録を直す</h3>
+    <label for="editDate">日付</label>
+    <input type="date" id="editDate">
+    <label for="editItem">項目</label>
+    <input type="text" id="editItem" maxlength="60">
+    <label>支出／収入</label>
+    <div class="edit-sign" id="editSign">
+      <button type="button" class="neg" data-sign="-1">支出 −</button>
+      <button type="button" class="pos" data-sign="1">収入 ＋</button>
+    </div>
+    <label for="editAmt">金額（円）</label>
+    <input type="text" id="editAmt" inputmode="numeric">
+    <div class="edit-actions">
+      <button type="button" class="del" id="editDelete">削除</button>
+      <button type="button" class="close" id="editClose">閉じる</button>
+      <button type="button" class="save" id="editSave">保存</button>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"></div>
 
@@ -581,7 +670,9 @@
   var categories = ['その他'];  // list of item names (plain text, no codes)
   var selectedCat = null;
   var amountStr = '';     // keypad input (digits only)
-  var period = 'week';    // 'week' | 'month' for summary/TOP
+  var period = 'week';    // 'week' | 'month' | 'monthSavings' for summary/TOP
+  var monthlySavings = 0; // 月間貯金額（設定）
+  var fixedSuppressed = []; // 'fixedId:YYYY-MM' deleted fixed entries not to re-add
 
   /* ---------------- helpers ---------------- */
   function pad(n){ return String(n).padStart(2,'0'); }
@@ -632,6 +723,13 @@
       categories = c ? JSON.parse(c) : ['その他'];
     } catch(e){ categories = ['その他']; }
     if(categories.indexOf('その他')===-1) categories.push('その他');
+    try{
+      monthlySavings = parseInt(localStorage.getItem(LS_PREFIX+'savingsMonthly'), 10) || 0;
+    } catch(e){ monthlySavings = 0; }
+    try{
+      var sup = localStorage.getItem(LS_PREFIX+'fixedSuppressed');
+      fixedSuppressed = sup ? JSON.parse(sup) : [];
+    } catch(e){ fixedSuppressed = []; }
     return Promise.resolve();
   }
   function saveTxns(){
@@ -645,6 +743,25 @@
   function saveCategories(){
     try{ localStorage.setItem(LS_PREFIX+'categories', JSON.stringify(categories)); }
     catch(e){ console.error(e); showToast('保存に失敗しました'); }
+  }
+  function saveSavings(){
+    try{ localStorage.setItem(LS_PREFIX+'savingsMonthly', String(monthlySavings)); }
+    catch(e){ console.error(e); showToast('保存に失敗しました'); }
+  }
+  function saveSuppressed(){
+    try{ localStorage.setItem(LS_PREFIX+'fixedSuppressed', JSON.stringify(fixedSuppressed)); }
+    catch(e){ console.error(e); }
+  }
+  // 固定費の記録を消した月は、自動で復活させない
+  function suppressFixed(t){
+    var fid = t.fixedId;
+    if(!fid && t.date.slice(8)==='01'){
+      var f = fixed.find(function(x){ return x.item===t.item && x.amount===t.amount; });
+      if(f) fid = f.id;
+    }
+    if(!fid) return;
+    var key = fid+':'+t.date.slice(0,7);
+    if(fixedSuppressed.indexOf(key)===-1){ fixedSuppressed.push(key); saveSuppressed(); }
   }
   function orderedCategories(){
     return categories.filter(function(c){ return c!=='その他'; }).concat(['その他']);
@@ -742,7 +859,7 @@
       txnBody.innerHTML = rows.map(function(t){
         var d = t.date.split('-');
         var cls = t.amount < 0 ? 'neg' : 'pos';
-        return '<tr>'+
+        return '<tr data-edit="'+t.id+'">'+
           '<td class="date tnum">'+ (+d[1]) +'/'+ (+d[2]) +'</td>'+
           '<td class="item">'+ esc(t.item) +'</td>'+
           '<td class="num tnum '+cls+'">'+ yen(t.amount) +'</td>'+
@@ -764,12 +881,68 @@
 
   txnBody.addEventListener('click', function(e){
     var btn = e.target.closest('[data-del]');
-    if(!btn) return;
-    var id = btn.getAttribute('data-del');
-    var t = txns.find(function(x){return x.id===id;});
-    if(!t) return;
-    txns = txns.filter(function(x){return x.id!==id;});
+    if(btn){
+      var id = btn.getAttribute('data-del');
+      var t = txns.find(function(x){return x.id===id;});
+      if(!t) return;
+      suppressFixed(t);
+      txns = txns.filter(function(x){return x.id!==id;});
+      saveTxns();
+      renderTable();
+      showToast('削除しました');
+      return;
+    }
+    var row = e.target.closest('[data-edit]');
+    if(row){
+      var t2 = txns.find(function(x){return x.id===row.getAttribute('data-edit');});
+      if(t2) openEdit(t2);
+    }
+  });
+
+  /* ---------------- ledger edit sheet ---------------- */
+  var editOverlay = document.getElementById('editOverlay');
+  var editingId = null, editSign = -1;
+  function renderEditSign(){
+    Array.prototype.forEach.call(document.getElementById('editSign').children, function(b){
+      b.classList.toggle('active', parseInt(b.getAttribute('data-sign'),10)===editSign);
+    });
+  }
+  function openEdit(t){
+    editingId = t.id;
+    editSign = t.amount<0 ? -1 : 1;
+    document.getElementById('editDate').value = t.date;
+    document.getElementById('editItem').value = t.item;
+    document.getElementById('editAmt').value = String(Math.abs(t.amount));
+    renderEditSign();
+    editOverlay.classList.add('open');
+  }
+  function closeEdit(){ editOverlay.classList.remove('open'); editingId = null; }
+  document.getElementById('editSign').addEventListener('click', function(e){
+    var b = e.target.closest('[data-sign]');
+    if(!b) return;
+    editSign = parseInt(b.getAttribute('data-sign'),10);
+    renderEditSign();
+  });
+  document.getElementById('editClose').addEventListener('click', closeEdit);
+  editOverlay.addEventListener('click', function(e){ if(e.target===editOverlay) closeEdit(); });
+  document.getElementById('editSave').addEventListener('click', function(){
+    var t = txns.find(function(x){return x.id===editingId;});
+    if(!t){ closeEdit(); return; }
+    var date = document.getElementById('editDate').value;
+    var item = document.getElementById('editItem').value.trim();
+    var amt = parseAmount(document.getElementById('editAmt').value);
+    if(!date || !item || isNaN(amt) || amt===0){ showToast('日付・項目・金額を確認してください'); return; }
+    t.date = date; t.item = item; t.amount = Math.abs(amt)*editSign;
+    if(t.fixedId) t.fixedEdited = true; // 手で直した固定費は同期で上書きしない
     saveTxns();
+    closeEdit();
+    renderTable();
+    showToast('保存しました');
+  });
+  document.getElementById('editDelete').addEventListener('click', function(){
+    var t = txns.find(function(x){return x.id===editingId;});
+    if(t){ suppressFixed(t); txns = txns.filter(function(x){return x.id!==t.id;}); saveTxns(); }
+    closeEdit();
     renderTable();
     showToast('削除しました');
   });
@@ -862,7 +1035,7 @@
   function periodRange(){
     var t = new Date(); t.setHours(0,0,0,0);
     var start, end;
-    if(period==='month'){
+    if(period!=='week'){
       start = new Date(t.getFullYear(), t.getMonth(), 1);
       end = new Date(t.getFullYear(), t.getMonth()+1, 1);
     } else {
@@ -891,17 +1064,55 @@
     var r = periodRange();
     var rows = txns.filter(function(t){ return t.date>=r.start && t.date<r.end; });
     var net = rows.reduce(function(s,t){ return s+t.amount; }, 0);
-    document.getElementById('summaryLabel').textContent = period==='month' ? '今月の収支' : '今週の収支';
+    if(period==='monthSavings') net -= monthlySavings;
+    document.getElementById('summaryLabel').textContent =
+      period==='week' ? '今週の収支' : (period==='month' ? '今月の収支' : '今月（貯蓄差引）');
     var amtEl = document.getElementById('summaryAmt');
     amtEl.innerHTML = yen(net) + '<span class="yen">円</span>';
     amtEl.className = 's-amt tnum' + (net<0 ? ' neg' : (net===0 ? ' zero' : ''));
     amtEl.style.fontSize = yen(net).length>9 ? '18px' : (yen(net).length>7 ? '21px' : '');
+    renderUndo();
     document.getElementById('topExpense').innerHTML = topRows(rows, -1, 3);
     document.getElementById('topIncome').innerHTML = topRows(rows, 1, 2);
   }
   document.getElementById('summaryBox').addEventListener('click', function(){
-    period = period==='week' ? 'month' : 'week';
+    period = period==='week' ? 'month' : (period==='month' ? 'monthSavings' : 'week');
     renderEntryStats();
+  });
+
+  /* ---------------- 前取消 (cancel previous entry) ---------------- */
+  function renderUndo(){
+    var info = document.getElementById('undoInfo');
+    var btn = document.getElementById('btnUndoLast');
+    var t = txns[txns.length-1];
+    if(!t){
+      info.textContent = '記録なし';
+      info.className = 'undo-info none';
+      btn.disabled = true;
+      return;
+    }
+    btn.disabled = false;
+    info.textContent = t.item+' '+(t.amount<0?'−':'+')+yen(Math.abs(t.amount))+'円';
+    info.className = 'undo-info '+(t.amount<0?'neg':'pos');
+  }
+  document.getElementById('btnUndoLast').addEventListener('click', function(){
+    var t = txns[txns.length-1];
+    if(!t) return;
+    suppressFixed(t);
+    txns.pop();
+    saveTxns();
+    renderTable();
+    showToast('取り消しました：'+t.item+' '+(t.amount<0?'−':'+')+yen(Math.abs(t.amount))+'円');
+  });
+
+  /* ---------------- monthly savings setting ---------------- */
+  document.getElementById('btnSavingsSave').addEventListener('click', function(){
+    var v = parseAmount(document.getElementById('savingsIn').value);
+    if(isNaN(v) || v<0){ showToast('月間貯金額を数字で入力してください'); return; }
+    monthlySavings = Math.round(v);
+    saveSavings();
+    renderEntryStats();
+    showToast('月間貯金額を保存しました');
   });
 
 
@@ -966,16 +1177,43 @@
     showToast('削除しました');
   });
 
-  function applyFixedForMonth(y, m){
-    if(fixed.length===0) return 0;
-    var date = y+'-'+pad(m)+'-01';
-    var added = 0;
+  // 表示月の固定費の記録を今の設定に合わせる。既にある記録は書き換え、重複は消す。
+  function syncFixedForMonth(y, m, force){
+    var prefix = y+'-'+pad(m);
+    var date = prefix+'-01';
+    if(force){
+      var before = fixedSuppressed.length;
+      fixedSuppressed = fixedSuppressed.filter(function(k){ return k.slice(-7)!==prefix; });
+      if(fixedSuppressed.length!==before) saveSuppressed();
+    }
+    var added=0, updated=0, removed=0;
+    var claimed = {};
     fixed.forEach(function(f){
-      var exists = txns.some(function(t){ return t.date===date && t.item===f.item && t.amount===f.amount; });
-      if(!exists){ txns.push({ id: genId(), date: date, item: f.item, amount: f.amount }); added++; }
+      if(fixedSuppressed.indexOf(f.id+':'+prefix)!==-1) return;
+      var matches = txns.filter(function(t){
+        return !claimed[t.id] && t.date.indexOf(prefix)===0 &&
+          (t.fixedId===f.id || (!t.fixedId && t.date===date && t.item===f.item));
+      });
+      if(matches.length===0){
+        var nt = { id: genId(), date: date, item: f.item, amount: f.amount, fixedId: f.id };
+        txns.push(nt); claimed[nt.id]=true; added++;
+        return;
+      }
+      var keep = matches[0];
+      claimed[keep.id]=true;
+      matches.slice(1).forEach(function(extra){
+        if(extra.fixedEdited){ claimed[extra.id]=true; return; }
+        txns = txns.filter(function(x){ return x.id!==extra.id; });
+        removed++;
+      });
+      if(!keep.fixedEdited && (keep.item!==f.item || keep.amount!==f.amount || keep.fixedId!==f.id)){
+        keep.item = f.item; keep.amount = f.amount; keep.fixedId = f.id;
+        updated++;
+      }
     });
-    if(added>0) saveTxns();
-    return added;
+    if(added+updated+removed>0) saveTxns();
+    return { added:added, updated:updated, removed:removed,
+             total:added+updated+removed };
   }
 
   document.getElementById('btnFixedAdd').addEventListener('click', function(){
@@ -992,18 +1230,20 @@
     renderFixed();
     itemEl.value=''; amtEl.value='';
 
-    // 登録した固定費を、今月分としてすぐ自動計上する
+    // 登録した固定費を、今月分としてすぐ反映する
     var t = new Date();
-    var added = applyFixedForMonth(t.getFullYear(), t.getMonth()+1);
+    var r = syncFixedForMonth(t.getFullYear(), t.getMonth()+1, false);
     renderTable();
-    showToast(added>0 ? '固定費を追加し、今月分を自動計上しました' : '固定費を追加しました');
+    showToast(r.total>0 ? '固定費を追加し、今月分に反映しました' : '固定費を追加しました');
   });
 
   document.getElementById('btnApplyFixed').addEventListener('click', function(){
     if(fixed.length===0){ showToast('固定費が登録されていません'); return; }
-    var added = applyFixedForMonth(displayY, displayM);
+    var r = syncFixedForMonth(displayY, displayM, true);
     renderTable();
-    showToast(added>0 ? added+'件を'+displayY+'年'+displayM+'月に計上しました' : 'この月にはすでに計上済みです');
+    showToast(r.total>0
+      ? displayY+'年'+displayM+'月の固定費を変更しました（追加'+r.added+'・変更'+r.updated+'・重複削除'+r.removed+'）'
+      : displayY+'年'+displayM+'月の固定費はすでに設定通りです');
   });
 
   /* ---------------- CSV export/import ---------------- */
@@ -1086,7 +1326,8 @@
   initDial();
   loadAll().then(function(){
     var t = new Date();
-    applyFixedForMonth(t.getFullYear(), t.getMonth()+1); // 起動時に今月分の固定費を自動計上
+    syncFixedForMonth(t.getFullYear(), t.getMonth()+1, false); // 起動時に今月分の固定費を反映
+    document.getElementById('savingsIn').value = monthlySavings ? String(monthlySavings) : '';
     renderTable();
     renderFixed();
     renderCatGrid();
@@ -1095,6 +1336,11 @@
   });
 
 })();
+</script>
+<script>
+  if('serviceWorker' in navigator && location.protocol==='https:'){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
 </script>
 </body>
 </html>
